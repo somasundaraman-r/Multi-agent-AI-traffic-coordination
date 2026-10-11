@@ -1,0 +1,13 @@
+controller,metric,mean,sample_std_dev,n_seeds
+static,mean_trip_duration_s,113.4572,4.0116,5
+static,mean_waiting_time_s,34.606,3.0454,5
+static,mean_time_loss_s,56.9516,3.9337,5
+static,mean_sampled_queue_length,13.954,1.238,5
+max_pressure,mean_trip_duration_s,90.5492,1.6248,5
+max_pressure,mean_waiting_time_s,13.5964,0.7858,5
+max_pressure,mean_time_loss_s,34.0484,1.4764,5
+max_pressure,mean_sampled_queue_length,5.0362,0.2739,5
+q_learning,mean_trip_duration_s,93.4948,2.607,5
+q_learning,mean_waiting_time_s,16.9064,1.8053,5
+q_learning,mean_time_loss_s,37.0006,2.552,5
+q_learning,mean_sampled_queue_length,6.422,0.6803,5

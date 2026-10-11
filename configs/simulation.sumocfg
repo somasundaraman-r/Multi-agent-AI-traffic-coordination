@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="../data/network/grid.net.xml"/>
+        <route-files value="../data/traffic/traffic.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="2000"/>
+        <step-length value="1"/>
+    </time>
+</configuration>

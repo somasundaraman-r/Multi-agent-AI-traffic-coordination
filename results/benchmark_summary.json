@@ -1,0 +1,82 @@
+﻿{
+    "source":  "results/benchmark_source_matched.csv",
+    "evaluation_seeds":  [
+                             314,
+                             2718,
+                             2027,
+                             8675309,
+                             12345
+                         ],
+    "vehicles_per_run":  500,
+    "total_runs":  15,
+    "q_learning_policy":  "One frozen Q-table; evaluation epsilon=0.0",
+    "standard_deviation":  "Sample standard deviation (n-1 denominator)",
+    "controllers":  {
+                        "static":  {
+                                       "mean_trip_duration_s":  {
+                                                                    "mean":  113.4572,
+                                                                    "sample_std_dev":  4.0116,
+                                                                    "n_seeds":  5
+                                                                },
+                                       "mean_waiting_time_s":  {
+                                                                   "mean":  34.606,
+                                                                   "sample_std_dev":  3.0454,
+                                                                   "n_seeds":  5
+                                                               },
+                                       "mean_time_loss_s":  {
+                                                                "mean":  56.9516,
+                                                                "sample_std_dev":  3.9337,
+                                                                "n_seeds":  5
+                                                            },
+                                       "mean_sampled_queue_length":  {
+                                                                         "mean":  13.954,
+                                                                         "sample_std_dev":  1.238,
+                                                                         "n_seeds":  5
+                                                                     }
+                                   },
+                        "max_pressure":  {
+                                             "mean_trip_duration_s":  {
+                                                                          "mean":  90.5492,
+                                                                          "sample_std_dev":  1.6248,
+                                                                          "n_seeds":  5
+                                                                      },
+                                             "mean_waiting_time_s":  {
+                                                                         "mean":  13.5964,
+                                                                         "sample_std_dev":  0.7858,
+                                                                         "n_seeds":  5
+                                                                     },
+                                             "mean_time_loss_s":  {
+                                                                      "mean":  34.0484,
+                                                                      "sample_std_dev":  1.4764,
+                                                                      "n_seeds":  5
+                                                                  },
+                                             "mean_sampled_queue_length":  {
+                                                                               "mean":  5.0362,
+                                                                               "sample_std_dev":  0.2739,
+                                                                               "n_seeds":  5
+                                                                           }
+                                         },
+                        "q_learning":  {
+                                           "mean_trip_duration_s":  {
+                                                                        "mean":  93.4948,
+                                                                        "sample_std_dev":  2.607,
+                                                                        "n_seeds":  5
+                                                                    },
+                                           "mean_waiting_time_s":  {
+                                                                       "mean":  16.9064,
+                                                                       "sample_std_dev":  1.8053,
+                                                                       "n_seeds":  5
+                                                                   },
+                                           "mean_time_loss_s":  {
+                                                                    "mean":  37.0006,
+                                                                    "sample_std_dev":  2.552,
+                                                                    "n_seeds":  5
+                                                                },
+                                           "mean_sampled_queue_length":  {
+                                                                             "mean":  6.422,
+                                                                             "sample_std_dev":  0.6803,
+                                                                             "n_seeds":  5
+                                                                         }
+                                       }
+                    }
+}
