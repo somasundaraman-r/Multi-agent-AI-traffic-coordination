@@ -15,3 +15,6 @@ README_before_*.md
 
 # Local audit backups
 *.pre_frozen_table_backup
+
+# Temporary README backups
+README_pre_*.md

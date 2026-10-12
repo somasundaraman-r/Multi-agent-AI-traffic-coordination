@@ -1,158 +1,88 @@
-# AI-Based Intelligent Traffic Signal Coordination
+# Multi-Agent AI for Intelligent Traffic Coordination
 
-A simulation-based study of adaptive traffic signal control using SUMO
-(Simulation of Urban MObility), TraCI, and tabular Q-learning.
+A SUMO-based research and engineering project for evaluating adaptive traffic-signal control using Python, TraCI, and reinforcement learning.
 
-The project compares a static signal controller, a Max-Pressure baseline,
-and a Q-learning controller using traffic simulations and multiple random
-seeds.
+The current project focuses on two controller families:
+- **V1:** fixed-time baseline and adaptive Max-Pressure control.
+- **V2:** Independent Deep Q-Network (DQN) agents controlling four traffic lights.
 
-## Objectives
+The objective is to measure controller behaviour with repeatable simulation experiments, not to assume that a learned controller is automatically better than a heuristic.
 
-- Model traffic flow through a multi-intersection SUMO network.
-- Implement reinforcement learning for adaptive traffic signal decisions.
-- Compare learned control against static and pressure-based baselines.
-- Measure travel duration, waiting time, time loss, and queue length.
-- Evaluate experimental changes using reproducible simulation runs.
+## Architecture
 
-## Technology
+- **Simulation:** SUMO and TraCI.
+- **Network:** the included SUMO configuration and traffic-demand scenario.
+- **V1 baselines:** fixed-time control and Max-Pressure.
+- **V2 learning:** four independent DQN agents, with saved training history and checkpoint.
+- **Evaluation:** trip duration, waiting time, time loss, sampled queue length, and vehicle completion.
 
-- Python
-- SUMO, TraCI, and SUMO network utilities
-- Tabular Q-learning
-- CSV and JSON experiment outputs
-- SVG benchmark visualization
+## Evaluation results
 
-## Controllers
+The current comparison evaluates the Max-Pressure controller and the saved Independent DQN checkpoint on the same five random seeds (100-104), with 500 expected vehicles per run.
 
-### Static signal timing
-A reference controller with fixed signal timing.
+| Metric (lower is better) | V1 Max-Pressure | V2 Independent DQN |
+|---|---:|---:|
+| Mean trip duration (s) | 90.884 | 147.650 |
+| Mean waiting time (s) | 13.702 | 59.292 |
+| Mean time loss (s) | 34.388 | 91.162 |
+| Mean sampled queue length | 5.243 | 21.504 |
+| Vehicles arrived | 2500/2500 | 2500/2500 |
 
-### Max-Pressure
-An adaptive baseline that uses traffic pressure to select signal phases.
+**Interpretation:** Max-Pressure outperformed the current DQN checkpoint on all four reported average traffic-efficiency metrics in this five-seed evaluation. Both controllers completed all expected trips. The current DQN result is an experimental baseline, not a demonstrated improvement over Max-Pressure.
 
-### Tabular Q-learning
-A reinforcement-learning controller that learns action values from
-traffic states and rewards. Evaluation uses a frozen learned policy
-with exploration disabled.
+These results apply to this simulated network, demand, controller configuration, and set of seeds. They do not establish real-world deployment readiness or guarantee the same ranking on other traffic scenarios.
 
-### Multi-agent coordination experiments
-Additional experimental controllers investigate coordination between
-intersections. Their results should be interpreted separately from the
-three-controller benchmark below.
-
-## Benchmark results
-
-The matched benchmark uses five held-out traffic seeds (314, 2718, 2027, 8675309, 12345),
-500 vehicles per run, and 15 completed controller runs in total.
-Q-learning uses one frozen policy with exploration disabled during evaluation.
-
-| Controller | Mean trip duration (s) | Mean waiting time (s) | Mean time loss (s) | Mean sampled queue |
-|---|---:|---:|---:|---:|
-| Static | 113.457 | 34.606 | 56.952 | 13.954 |
-| Max-Pressure V1 | 90.549 | 13.596 | 34.048 | 5.036 |
-| Tabular Q-learning | 93.495 | 16.906 | 37.001 | 6.422 |
-
-Lower values are better for all four metrics. Relative to static timing,
-Max-Pressure V1 reduced mean waiting time by 60.71%,
-while Q-learning reduced it by 51.15%.
-Max-Pressure V1 achieved the lowest mean value for all four metrics in this experiment.
-Q-learning improved on static timing but did not outperform Max-Pressure V1.
-
-This is a result for the tested network, traffic demand, controller implementations,
-and five seeds - not a universal ranking or evidence of real-road deployment readiness.
-The five Q-learning runs evaluate one frozen Q-table; they are not five independent training runs.
-
-See `results/benchmark_report.md` for sample standard deviations and the detailed interpretation.
+The final comparison report is versioned at `reports/FINAL_RESULTS_REPORT.md`. Detailed per-seed metrics and the trained checkpoint remain in the local `outputs/` directory, which is excluded from Git.
 
 ## Repository layout
 
-- `src/evaluation/` — controller and evaluation scripts
-- `configs/` — SUMO simulation configuration
-- `data/` — traffic network and demand files
-- `results/benchmark_summary.csv` — benchmark means and standard deviations
-- `results/benchmark_summary.json` — machine-readable benchmark summary
-- `results/benchmark_report.md` — experimental results and interpretation
-- `results/benchmark_comparison.svg` — controller comparison chart
-- `requirements.txt` — Python package requirements
+- `configs/` - SUMO configuration.
+- `src/evaluation/run_baseline.py` - static baseline evaluation.
+- `src/evaluation/run_max_pressure.py` - Max-Pressure evaluation.
+- `src/learning/train_dqn.py` - DQN training implementation.
+- `outputs/dqn_max_green_train/` - local checkpoint and training history.
+- `outputs/max_pressure_seed100_104/` - five-seed Max-Pressure metrics.
+- `outputs/max_pressure_seed100_matched/` - Max-Pressure seed-100 metrics.
+- `outputs/dqn_max_green_eval_seeds100_104/` - DQN evaluation metrics.
+- `reports/FINAL_RESULTS_REPORT.md` - generated comparison report.
+- `requirements.txt` - Python dependencies.
 
 ## Setup
 
-1. Install a compatible SUMO release and make sure SUMO is available
-   on your system PATH.
+1. Install SUMO and ensure its installation is accessible to TraCI and the Python environment.
 2. Create and activate a Python virtual environment.
-3. Install the Python dependencies:
+3. Install dependencies:
 
    ```powershell
    python -m pip install -r requirements.txt
    ```
 
-4. Check that SUMO, TraCI, and the network/configuration files are
-   accessible before launching an experiment.
+4. Confirm that the SUMO configuration, network, and demand files are present before running experiments.
 
-## Reproducibility
+## Running the baselines
 
-The `results/` files summarize an existing five-seed benchmark; they
-do not rerun the experiments. Use the corresponding scripts in
-`src/evaluation/` to inspect the implementation and reproduce runs.
-Check each script's entry point and options before running it, because
-training and evaluation modes differ.
-
-### Multi-agent coordination weight sensitivity
-
-The patched multi-agent controller records per-phase base scores and
-coordination penalties in its decision logs. The sensitivity-analysis
-script reconstructs phase rankings at coordination weights 0, 4, 8, 16,
-24, 32, 48, and 64 from the five recorded patched-controller runs.
-
-Run from the repository root with the project Python environment active:
+From the repository root, with the virtual environment active:
 
 ```powershell
-python scripts/analyze_weight_sensitivity.py
+python src/evaluation/run_baseline.py
+python src/evaluation/run_max_pressure.py
 ```
 
-The script validates the recorded weight-8 scores against the logged
-base scores and penalties, checks phase-selection consistency, and verifies
-that reconstructed weight-8 selections match the recorded selections.
-It writes these outputs under `outputs/multi_agent_v3_comparison/`:
+These scripts write metrics to the configured output directory. Check the output paths in the scripts before rerunning if you want to preserve existing results.
 
-- `weight_sensitivity_recomputed.csv`: aggregate results across seeds.
-- `weight_sensitivity_by_seed.csv`: results for each seed and weight.
+## DQN experiment
 
-This is a fixed-decision counterfactual analysis. It rescales the recorded
-weight-8 penalties and recalculates phase rankings on the same recorded
-decision states, using the controller's first-maximum tie-breaking rule.
-It does not rerun SUMO for each weight, and therefore does not measure
-the effect of changing the weight on traffic queues, waiting times, trip
-durations, or other simulation outcomes. Those claims require separate
-full simulations at each weight.
+The DQN implementation is in `src/learning/train_dqn.py`. The current trained checkpoint was produced with 30 training episodes and is saved locally at `outputs/dqn_max_green_train/checkpoint.pt`.
 
-The current patched logs contain 2,307 decisions across seeds 7, 42, 99,
-123, and 2026. The weight-8 reconstruction matches all 2,307 logged
-selections. In this fixed-state analysis, 8 decisions (0.3468%) select a
-different phase from the uncoordinated base-score ranking at weight 8;
-at weight 64, 13 decisions (0.5635%) do so. These are ranking-change
-counts, not evidence that a higher weight improves traffic performance.
-
-The pre-existing `weight_sensitivity.csv` is a legacy artifact: it contains
-2,323 decisions and does not reproduce the current patched-log results.
-Do not treat it as the output of the current analysis script. The
-`outputs/` directory is Git-ignored, so regenerate the CSV files using the
-command above when needed.
+The saved checkpoint and evaluation metrics are experimental artifacts; retraining can produce different results. Inspect the training script's configuration and entry point before starting another run. Do not interpret training completion alone as evidence of improved traffic performance.
 
 ## Limitations
 
-- Results depend on the selected SUMO network, traffic demand, seeds,
-  and controller configuration.
-- Tabular Q-learning performance depends on state representation,
-  reward design, training, and exploration settings.
-- A small simulation benchmark does not demonstrate readiness for
-  deployment on real roads.
-- The multi-agent coordination experiments are experimental and should
-  not be described as outperforming a baseline without supporting
-  comparative results.
+- Evaluation covers one simulated traffic scenario and five evaluation seeds.
+- The current DQN checkpoint underperforms Max-Pressure on the reported metrics.
+- Training instability and reward design require further investigation before claiming a learned-policy improvement.
+- Results from SUMO do not by themselves demonstrate performance on physical roads.
 
 ## License
 
-No license has been selected yet. All rights are reserved unless a
-license is added to this repository.
+No open-source license has been selected. Until one is added, the repository should not be assumed to grant permission to reuse or redistribute its code.
