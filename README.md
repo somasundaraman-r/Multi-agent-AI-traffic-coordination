@@ -1,4 +1,4 @@
-﻿# AI-Based Intelligent Traffic Signal Coordination
+# AI-Based Intelligent Traffic Signal Coordination
 
 A simulation-based study of adaptive traffic signal control using SUMO
 (Simulation of Urban MObility), TraCI, and tabular Q-learning.
@@ -97,6 +97,48 @@ do not rerun the experiments. Use the corresponding scripts in
 `src/evaluation/` to inspect the implementation and reproduce runs.
 Check each script's entry point and options before running it, because
 training and evaluation modes differ.
+
+### Multi-agent coordination weight sensitivity
+
+The patched multi-agent controller records per-phase base scores and
+coordination penalties in its decision logs. The sensitivity-analysis
+script reconstructs phase rankings at coordination weights 0, 4, 8, 16,
+24, 32, 48, and 64 from the five recorded patched-controller runs.
+
+Run from the repository root with the project Python environment active:
+
+```powershell
+python scripts/analyze_weight_sensitivity.py
+```
+
+The script validates the recorded weight-8 scores against the logged
+base scores and penalties, checks phase-selection consistency, and verifies
+that reconstructed weight-8 selections match the recorded selections.
+It writes these outputs under `outputs/multi_agent_v3_comparison/`:
+
+- `weight_sensitivity_recomputed.csv`: aggregate results across seeds.
+- `weight_sensitivity_by_seed.csv`: results for each seed and weight.
+
+This is a fixed-decision counterfactual analysis. It rescales the recorded
+weight-8 penalties and recalculates phase rankings on the same recorded
+decision states, using the controller's first-maximum tie-breaking rule.
+It does not rerun SUMO for each weight, and therefore does not measure
+the effect of changing the weight on traffic queues, waiting times, trip
+durations, or other simulation outcomes. Those claims require separate
+full simulations at each weight.
+
+The current patched logs contain 2,307 decisions across seeds 7, 42, 99,
+123, and 2026. The weight-8 reconstruction matches all 2,307 logged
+selections. In this fixed-state analysis, 8 decisions (0.3468%) select a
+different phase from the uncoordinated base-score ranking at weight 8;
+at weight 64, 13 decisions (0.5635%) do so. These are ranking-change
+counts, not evidence that a higher weight improves traffic performance.
+
+The pre-existing `weight_sensitivity.csv` is a legacy artifact: it contains
+2,323 decisions and does not reproduce the current patched-log results.
+Do not treat it as the output of the current analysis script. The
+`outputs/` directory is Git-ignored, so regenerate the CSV files using the
+command above when needed.
 
 ## Limitations
 
